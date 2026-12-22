@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>net-ntp-client — RFC 5905 SNTPv4 Clock Filter Playground | @jmjlabs</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div>
+      <div class="eyebrow">@jmjlabs // Category 3 — Networking &amp; Protocols</div>
+      <h1>net-ntp-client</h1>
+      <p class="subtitle">RFC 5905 48-byte binary NTPv4 wire codec, 4-timestamp offset/RTT estimator, Era-1 2036 rollover handler, Kiss-o'-Death guard, and minimum-delay quorum filter in Go 1.27 WebAssembly.</p>
+    </div>
+    <div id="wasmStatus" class="runtime-badge">Booting Go 1.27 WASM...</div>
+  </header>
+
+  <main class="grid-layout">
+    <section class="panel">
+      <div class="panel-title">
+        <span>Clock Skew &amp; Path Asymmetry</span>
+        <span>RFC 5905 Sec. 8</span>
+      </div>
+
+      <div class="preset-bar">
+        <button type="button" data-preset="sync">Symmetric Stratum-1 Sync</button>
+        <button type="button" data-preset="asym">Asymmetric Route (+25ms Fwd)</button>
+        <button type="button" data-preset="kod">Stratum-0 KoD (RATE)</button>
+        <button type="button" data-preset="spoof">Origin Timestamp Spoof</button>
+      </div>
+
+      <div class="inline-fields">
+        <div class="field-group">
+          <label for="profile">Server Quorum Scenario</label>
+          <select id="profile">
+            <option value="stratum-quorum" selected>Stratum-1 GPS + Stratum-2 Quorum</option>
+            <option value="kod-rate">Stratum-0 Kiss-o'-Death (RATE)</option>
+            <option value="spoof-org">Off-Path Originate Spoof</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="localSkew">Injected Local Clock Error (ms)</label>
+          <input id="localSkew" type="number" step="0.5" value="-84.5" />
+        </div>
+      </div>
+
+      <div class="inline-fields">
+        <div class="field-group">
+          <label for="fwdDelay">Forward Path Latency T1-&gt;T2 (ms)</label>
+          <input id="fwdDelay" type="number" min="1" step="1" value="12" />
+        </div>
+        <div class="field-group">
+          <label for="revDelay">Reverse Path Latency T3-&gt;T4 (ms)</label>
+          <input id="revDelay" type="number" min="1" step="1" value="12" />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="samples">Filter Samples per Server</label>
+        <select id="samples">
+          <option value="2">2 Samples</option>
+          <option value="4" selected>4 Samples (RFC Minimum-Delay Filter)</option>
+          <option value="6">6 Samples</option>
+        </select>
+      </div>
+
+      <button id="syncBtn" type="button" class="btn-primary">Run 48-Byte NTPv4 Quorum Exchange</button>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">
+        <span>Clock Filter Telemetry &amp; 48-Byte Wire Hex</span>
+        <span id="refBadge">Idle</span>
+      </div>
+
+      <div id="terminalOut" class="terminal-box">Waiting for Go WebAssembly runtime...</div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-label">Offset (&theta;)</div>
+          <div id="mOffset" class="metric-val">—</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Min RTT (&delta;)</div>
+          <div id="mRTT" class="metric-val">—</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Clock Jitter</div>
+          <div id="mJitter" class="metric-val">—</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Stratum / Ref</div>
+          <div id="mStratum" class="metric-val">—</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Jinto Josan — Independent Solution Architect &amp; Systems Engineer</span>
+    <span><a href="https://github.com/jmjlabs/net-ntp-client">github.com/jmjlabs/net-ntp-client</a> &middot; <a href="https://jinto-josan.github.io">jinto-josan.github.io</a></span>
+  </footer>
+
+  <script src="./wasm_exec.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
